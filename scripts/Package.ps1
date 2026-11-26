@@ -4,7 +4,8 @@ param(
     [Parameter(Mandatory)] [string] $PublishedDir,
     [Parameter(Mandatory)] [string] $OutputDir,
     [Parameter(Mandatory)] [string] $SourceSha,
-    [Parameter(Mandatory)] [string] $IsccPath
+    [Parameter(Mandatory)] [string] $IsccPath,
+    [string] $SourceRepository = 'deblasis/wintty'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -36,9 +37,10 @@ Copy-Item -LiteralPath (Join-Path $source 'THIRD_PARTY_NOTICES.md') -Destination
 $shortSha = $SourceSha.Substring(0, 12).ToLowerInvariant()
 $buildVersion = (Get-Date).ToUniversalTime().ToString('yyyy.M.d')
 $builtUtc = (Get-Date).ToUniversalTime().ToString('u')
+$sourceUrl = "https://github.com/$SourceRepository"
 $buildInfo = @"
 Wintty Community Build (unofficial)
-Source: https://github.com/deblasis/wintty
+Source: $sourceUrl
 Source commit: $SourceSha
 Built (UTC): $builtUtc
 Builder: https://github.com/$env:GITHUB_REPOSITORY
@@ -69,7 +71,7 @@ Set-Content -LiteralPath (Join-Path $output 'SHA256SUMS.txt') -Value $checksums 
 $notes = @"
 ## Unofficial Wintty source build
 
-Built from [deblasis/wintty@$shortSha](https://github.com/deblasis/wintty/commit/$SourceSha).
+Built from [${SourceRepository}@$shortSha]($sourceUrl/commit/$SourceSha).
 
 - Windows 11 x64 and a DirectX 12 feature-level 12.0 GPU are required.
 - The installer and portable ZIP contain a self-contained NativeAOT app, the Wintty license, third-party notices, and `BUILD_INFO.txt`.

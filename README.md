@@ -1,9 +1,10 @@
 # Wintty Community Builds
 
-This repository builds free, **unofficial** Windows binaries from the public
-[`deblasis/wintty`](https://github.com/deblasis/wintty) source. It is not
-affiliated with that project or with Ghostty. The source project is MIT
-licensed; its license and third-party notices are included in each package.
+This repository builds free, **unofficial** Windows binaries from
+[`maomaosan2008/wintty`](https://github.com/maomaosan2008/wintty), a fork of
+[`deblasis/wintty`](https://github.com/deblasis/wintty). These builds are
+independent of the Wintty and Ghostty projects. Each package includes the
+MIT license and third-party notices.
 
 ## Downloads
 
@@ -23,13 +24,12 @@ in-app update service for these packages; install a newer release manually.
 ## Automation
 
 The [build workflow](.github/workflows/build-and-release.yml) checks the
-upstream `windows` branch every Sunday. If its commit has not been released,
+source fork’s `windows` branch every Sunday. If its commit has not been released,
 the workflow builds `ghostty.dll`, publishes the WinUI app as self-contained
 NativeAOT, creates both packages, and publishes a GitHub prerelease. Each tag
-is keyed to the upstream source commit, so repeated checks do not publish
-duplicates. You can also run the workflow manually with a source branch, tag,
-or commit. Turn off **publish_release** to keep the output as a workflow
-artifact only.
+is keyed to the source commit, so repeated checks do not publish duplicates.
+You can also select a branch, tag, or commit from the fork in a manual run.
+Turn off **publish_release** to keep the output as a workflow artifact only.
 
 The workflow uses Zig 0.16.0, .NET SDK 10.0.401, a Windows runner with Visual
 Studio 2026, and Inno Setup 6. It first builds with the committed NuGet lock
@@ -47,7 +47,8 @@ After building `zig-out/lib/ghostty.dll` and publishing
   -PublishedDir C:\path\to\published-app `
   -OutputDir .\artifacts `
   -SourceSha (git -C C:\path\to\wintty rev-parse HEAD) `
-  -IsccPath 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+  -IsccPath 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe' `
+  -SourceRepository maomaosan2008/wintty
 ```
 
 `OutputDir` must be new so an old artifact cannot be mistaken for the current
