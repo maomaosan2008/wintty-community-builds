@@ -31,10 +31,12 @@ is keyed to the source commit, so repeated checks do not publish duplicates.
 You can also select a branch, tag, or commit from the fork in a manual run.
 Turn off **publish_release** to keep the output as a workflow artifact only.
 
-The workflow uses Zig 0.16.0, .NET SDK 10.0.401, a Windows runner with Visual
-Studio 2026, and Inno Setup 6. It first builds with the committed NuGet lock
-files. NativeAOT publishing needs `win-x64` entries missing from the current
-upstream lock files, so that step restores them in its disposable checkout.
+The workflow uses Zig 0.17.0, .NET SDK 10.0.405, a Windows runner with Visual
+Studio 2026, and Inno Setup 6. It pins the SDK in the disposable source
+checkout before building with the committed NuGet lock files. When building
+an older source ref, use **dotnet_sdk_version** if its lock files require a
+different SDK. NativeAOT publishing restores any missing `win-x64` entries
+in the disposable checkout.
 
 ## Local packaging
 

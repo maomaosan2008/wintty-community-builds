@@ -8,6 +8,10 @@ on:
         required: true
         default: windows
         type: string
+      dotnet_sdk_version:
+        description: .NET SDK version matching the selected source's NuGet locks (defaults to 10.0.405)
+        required: false
+        type: string
       publish_release:
         description: Publish a GitHub prerelease (otherwise keep a workflow artifact only)
         required: true
@@ -75,11 +79,31 @@ jobs:
         with:
           version: '0.17.0'
 
-      - name: Install .NET SDK 10.0.401
+      - name: Pin .NET SDK for locked restore
+        if: steps.source.outputs.skip != 'true'
+        working-directory: source
+        shell: pwsh
+        env:
+          WINTTY_DOTNET_SDK_VERSION: ${{ inputs.dotnet_sdk_version || '10.0.405' }}
+        run: |
+          $version = $env:WINTTY_DOTNET_SDK_VERSION
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Enter a full .NET SDK version such as 10.0.405.' }
+          $config = if (Test-Path -LiteralPath 'global.json') {
+            Get-Content -Raw -LiteralPath 'global.json' | ConvertFrom-Json -AsHashtable
+          } else {
+            @{}
+          }
+          if ($null -eq $config.sdk) { $config.sdk = @{} }
+          # The SDK supplies the ILCompiler and ILLink versions in the lock files.
+          $config.sdk.version = $version
+          $config.sdk.rollForward = 'disable'
+          $config | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath 'global.json' -Encoding utf8
+
+      - name: Install pinned .NET SDK
         if: steps.source.outputs.skip != 'true'
         uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: 10.0.401
+          global-json-file: source/global.json
 
       - name: Build release libghostty
         if: steps.source.outputs.skip != 'true'
@@ -94,6 +118,8 @@ jobs:
         working-directory: source
         shell: pwsh
         run: |
+          dotnet --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build windows/Ghostty.sln /p:Platform=x64 /p:Configuration=Release /p:RestoreLockedMode=true
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
